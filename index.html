@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Secure</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="main-dashboard">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+      <a href="index.html" class="logo">SECURE<span>.</span></a>
+
+      <button type="button" id="logoutButton" class="header-logout">
+        Sign out
+      </button>
+    </header>
+
+    <!-- Welcome -->
+    <section class="welcome-section">
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <h1>Welcome back<span id="welcomeName">.</span></h1>
+      <p class="subtitle">
+        Manage your account and access your workspace.
+      </p>
+    </section>
+
+    <!-- User Profile -->
+    <section class="profile-card">
+
+      <div class="profile-top">
+        <div class="avatar" id="userAvatar">U</div>
+
+        <div class="profile-heading">
+          <span class="profile-label">ACCOUNT INFORMATION</span>
+          <h2 id="userName">Loading...</h2>
+          <p id="userEmail">Loading...</p>
+        </div>
+
+        <span class="account-status">
+          <span class="status-dot"></span>
+          Authenticated
+        </span>
+      </div>
+
+      <div class="profile-divider"></div>
+
+      <div class="profile-details">
+        <div>
+          <span class="detail-label">USER ID</span>
+          <p id="userUID">Loading...</p>
+        </div>
+
+        <div>
+          <span class="detail-label">EMAIL STATUS</span>
+          <p id="emailStatus">Loading...</p>
+        </div>
+
+        <div>
+          <span class="detail-label">ACCOUNT CREATED</span>
+          <p id="createdAt">Loading...</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SALES DATABASE</p>
+          <h2>Find sales records</h2>
+          <p class="subtitle">Search using the Ethiopian sales date.</p>
+        </div>
+      </div>
+
+      <div class="search-container">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          id="databaseSearch"
+          placeholder="Enter date, e.g. 15/04/2019"
+          autocomplete="off"
+        >
+        <button type="button" id="searchButton" class="search-button">
+          Search
+        </button>
+      </div>
+
+      <p class="search-note" id="searchNote">
+        Enter a date to find matching sales records.
+      </p>
+
+      <div id="salesResults" class="sales-results"></div>
+    </section>
+
+    <!-- Create Section -->
+    <section class="create-section">
+      <div>
+        <p class="eyebrow">GET STARTED</p>
+        <h2>Create something new</h2>
+        <p class="subtitle">
+          Start a new record in your workspace.
+        </p>
+      </div>
+
+      <a href="create.html" class="create-button">
+        <span>+</span> Create New
+      </a>
+    </section>
+
+  </main>
+
+  <!-- This one file handles profile, sign out and search.
+       Do not also load auth.js here. -->
+  <script type="module" src="js/dashboard.js"></script>
+
+</body>
+</html>

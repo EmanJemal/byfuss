@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="auth-container">
+    <section class="auth-card">
+      <div class="logo">SECURE<span>.</span></div>
+
+      <h1>Create account</h1>
+      <p class="subtitle">Create your account to get started.</p>
+
+      <form id="registerForm">
+        <label for="name">Full name</label>
+        <input id="name" type="text" placeholder="Enter your name" required maxlength="80">
+
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Minimum 8 characters" minlength="8" required>
+
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" type="password" placeholder="Confirm your password" minlength="8" required>
+
+        <p id="registerMessage" class="message" aria-live="polite"></p>
+
+        <button type="submit" id="registerButton">Create account</button>
+      </form>
+
+      <p class="switch-page">
+        Already have an account?
+        <a href="login.html">Sign in</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
