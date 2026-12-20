@@ -120,29 +120,6 @@ function buildWhatsAppText(sale) {
   return lines.filter(Boolean).join("\n");
 }
 
-function buildWhatsAppText(sale) {
-  const total = sale.payment.total;
-  const paid = sale.payment.pricePaid + sale.payment.remainingPaid;
-  const isFullyPaid = total > 0 && total - paid <= 0.001;
-
-  const lines = [sale.date || ""];
-
-  sale.products
-    .filter((product) => product.name)
-    .forEach((product) => {
-      lines.push(`${product.name} ${formatAmount(product.totalPrice)}`);
-    });
-
-  if (sale.payment.addedPrice > 0) {
-    lines.push(`Added price ${formatAmount(sale.payment.addedPrice)}`);
-  }
-
-  lines.push(`Total ${formatAmount(total)}`);
-  lines.push(isFullyPaid ? "Mulu tekflual" : `Qabd : ${formatAmount(paid)}`);
-
-  return lines.filter(Boolean).join("\n");
-}
-
 // Turns a saved base64 image into a real File that can be shared
 async function dataUrlToFile(dataUrl, fileName) {
   const response = await fetch(dataUrl);
