@@ -97,7 +97,7 @@ function getOwnerName(items, ownerUid) {
       sale.createdByEmail?.split("@")[0];
     if (name) return name;
   }
-  return `Account ${String(ownerUid).slice(0, 6)}…`;
+  return ` ${String(ownerUid).slice(0, 6)}…`;
 }
 
 function createSaleCard({ id, sale, ownerUid }) {
