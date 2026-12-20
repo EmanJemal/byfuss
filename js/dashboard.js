@@ -282,10 +282,18 @@ function setupAdminView() {
    START
 ============================== */
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (!user) {
     window.location.replace("login.html");
     return;
+  }
+
+  // Refresh the account so the latest "verified" status is used
+  try {
+    await user.reload();
+    await user.getIdToken(true);
+  } catch (error) {
+    console.error("Token refresh error:", error);
   }
 
   isAdmin = isAdminUser(user);
