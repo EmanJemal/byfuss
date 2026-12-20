@@ -14,6 +14,7 @@ import {
 
 const params = new URLSearchParams(window.location.search);
 const recordId = params.get("id");
+const ownerParam = params.get("owner"); // added by the admin's dashboard links
 
 const detailsContent = document.getElementById("detailsContent");
 const detailsStatus = document.getElementById("detailsStatus");
@@ -27,6 +28,7 @@ const updateButton = document.getElementById("updatePaymentButton");
 
 let currentUser = null;
 let currentSale = null;
+let ownerUid = null; // the account that registered this sale
 
 /* ==============================
    HELPERS
@@ -270,7 +272,11 @@ async function loadSale(user) {
   }
 
   try {
-    const saleRef = ref(db, `sales/${user.uid}/${recordId}`);
+    // Admin links include ?owner=<uid>. Normal users always use their own uid.
+    // (The database rules stop anyone else from reading another account.)
+    ownerUid = ownerParam || user.uid;
+
+    const saleRef = ref(db, `sales/${ownerUid}/${recordId}`);
     const snapshot = await get(saleRef);
 
     if (!snapshot.exists()) {
@@ -284,7 +290,8 @@ async function loadSale(user) {
 
   } catch (error) {
     console.error("Loading details error:", error);
-    detailsContent.textContent = "Unable to load this sales record.";
+    detailsContent.textContent = "Unable to load this sales record: " + error.message;
+    paymentForm.hidden = true;
   }
 }
 
@@ -305,7 +312,7 @@ onAuthStateChanged(auth, (user) => {
 paymentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  if (!currentUser || !recordId || !currentSale) {
+  if (!currentUser || !recordId || !currentSale || !ownerUid) {
     showMessage("Sales record is not ready.");
     return;
   }
@@ -330,7 +337,7 @@ paymentForm.addEventListener("submit", async (event) => {
   updateButton.textContent = "Updating...";
 
   try {
-    const saleRef = ref(db, `sales/${currentUser.uid}/${recordId}`);
+    const saleRef = ref(db, `sales/${ownerUid}/${recordId}`);
 
     // Only these two database fields are updated.
     await update(saleRef, {
