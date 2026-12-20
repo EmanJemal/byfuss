@@ -49,19 +49,75 @@ function formatMoney(value) {
 
 /* ==============================
    WHATSAPP SHARE
-   Format:
-     21/2/19
-     Viola sofa 450,000
-     Oval center table 150,000
-     Total 600,000
-     Mulu tekflual   (or)   Qabd : 300,000
+   Format (partly paid):
+     10/04/19
+     Hd sofa 1 pcs 380,000
+     Oval center table 1 pcs 180,000
+     Total 560,000
+     Kebd 100,000
+     Keri 460,000
+   Format (fully paid):
+     10/04/19
+     Hd sofa 1 pcs 380,000
+     Total 380,000
+     mulu tekefluwal
    Product pictures and the payment screenshot are attached.
 ============================== */
+
+const LABEL_PAID = "Kebd";
+const LABEL_UNPAID = "Keri";
+const LABEL_FULLY_PAID = "mulu tekefluwal";
 
 function formatAmount(value) {
   return (Number(value) || 0).toLocaleString("en-US", {
     maximumFractionDigits: 2
   });
+}
+
+// 10/04/2019 -> 10/04/19
+function shortDate(value) {
+  const parts = String(value || "")
+    .trim()
+    .replace(/\s*E\.C\.?$/i, "")
+    .split("/");
+
+  if (parts.length === 3 && parts[2].length === 4) {
+    parts[2] = parts[2].slice(2);
+  }
+  return parts.join("/");
+}
+
+function buildWhatsAppText(sale) {
+  const total = sale.payment.total;
+  const paid = sale.payment.pricePaid + sale.payment.remainingPaid;
+  const unpaid = Math.max(0, total - paid);
+  const isFullyPaid = total > 0 && unpaid <= 0.001;
+
+  const lines = [shortDate(sale.date)];
+
+  sale.products
+    .filter((product) => product.name)
+    .forEach((product) => {
+      const qty = product.quantity || 1;
+      lines.push(
+        `${product.name} ${formatAmount(qty)} pcs ${formatAmount(product.totalPrice)}`
+      );
+    });
+
+  if (sale.payment.addedPrice > 0) {
+    lines.push(`Added price ${formatAmount(sale.payment.addedPrice)}`);
+  }
+
+  lines.push(`Total ${formatAmount(total)}`);
+
+  if (isFullyPaid) {
+    lines.push(LABEL_FULLY_PAID);
+  } else {
+    lines.push(`${LABEL_PAID} ${formatAmount(paid)}`);
+    lines.push(`${LABEL_UNPAID} ${formatAmount(unpaid)}`);
+  }
+
+  return lines.filter(Boolean).join("\n");
 }
 
 function buildWhatsAppText(sale) {
