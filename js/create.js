@@ -289,8 +289,12 @@ form.addEventListener("submit", async (event) => {
     );
 
     const sale = {
-      createdAt: Date.now(),
-      createdBy: user.uid,
+        createdBy: {
+        uid: user.uid,
+        name: user.displayName || user.email.split("@")[0],
+        email: user.email
+        },
+        createdAt: Date.now(),
 
       date: document.getElementById("salesDate").value.trim(),
       referenceNumber: document.getElementById("referenceNumber").value.trim(),
