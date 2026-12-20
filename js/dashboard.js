@@ -11,6 +11,17 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* ==============================
+   ADMIN SETTINGS
+============================== */
+
+// Put the real admin email(s) here (lowercase)
+const ADMIN_EMAILS = ["arafatmohdevvv@gmail.com"];
+
+function isAdminUser(user) {
+  return ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+}
+
+/* ==============================
    PAGE ELEMENTS
 ============================== */
 
@@ -26,10 +37,14 @@ const createdAt = document.getElementById("createdAt");
 
 const searchInput = document.getElementById("databaseSearch");
 const searchButton = document.getElementById("searchButton");
+const searchContainer = document.querySelector(".search-container");
+const searchHeading = document.querySelector(".search-section h2");
+const searchSubtitle = document.querySelector(".search-section .subtitle");
 const resultsContainer = document.getElementById("salesResults");
 const searchNote = document.getElementById("searchNote");
 
 let allSales = [];
+let isAdmin = false;
 
 /* ==============================
    HELPERS
@@ -71,6 +86,17 @@ function normalizeDate(value) {
     .join("/");
 }
 
+// Who registered the sale (admin view)
+function getOwnerLabel({ sale, ownerUid }) {
+  return (
+    sale.createdBy?.name ||
+    sale.createdBy?.email ||
+    sale.createdByName ||
+    sale.createdByEmail ||
+    `Account ${String(ownerUid).slice(0, 6)}…`
+  );
+}
+
 /* ==============================
    PROFILE
 ============================== */
@@ -95,7 +121,7 @@ function showProfile(user) {
 }
 
 /* ==============================
-   SEARCH RESULTS
+   RESULTS
 ============================== */
 
 function renderResults(records) {
@@ -105,26 +131,32 @@ function renderResults(records) {
     resultsContainer.innerHTML = `
       <div class="empty-sales">
         <h3>No records found</h3>
-        <p>Try another Ethiopian date.</p>
+        <p>${isAdmin ? "No sales have been registered yet." : "Try another Ethiopian date."}</p>
       </div>
     `;
     return;
   }
 
-  records.forEach(({ id, sale }) => {
+  records.forEach((record) => {
+    const { id, sale, ownerUid } = record;
     const payment = getPaymentValues(sale);
     const statusClass = payment.isPaid ? "paid" : "unpaid";
     const statusText = payment.isPaid ? "FULLY PAID" : "UNPAID";
 
     const card = document.createElement("a");
     card.className = `sales-result-card ${statusClass}`;
-    card.href = `details.html?id=${encodeURIComponent(id)}`;
+
+    // Admin needs the owner's uid so details.html can open the right record
+    card.href = isAdmin
+      ? `details.html?id=${encodeURIComponent(id)}&owner=${encodeURIComponent(ownerUid)}`
+      : `details.html?id=${encodeURIComponent(id)}`;
 
     card.innerHTML = `
       <div class="sales-result-top">
         <div>
           <h3 class="result-customer"></h3>
           <p class="result-date"></p>
+          <p class="result-owner"></p>
         </div>
         <span class="payment-badge ${statusClass}">${statusText}</span>
       </div>
@@ -147,16 +179,25 @@ function renderResults(records) {
       <div class="result-open">View details →</div>
     `;
 
-    // textContent keeps customer names safe from HTML injection
+    // textContent keeps names safe from HTML injection
     card.querySelector(".result-customer").textContent =
       sale.customer?.name || "Unnamed customer";
     card.querySelector(".result-date").textContent = sale.date || "No date";
+
+    const ownerEl = card.querySelector(".result-owner");
+    if (isAdmin) {
+      ownerEl.textContent = "Registered by: " + getOwnerLabel(record);
+    } else {
+      ownerEl.remove();
+    }
 
     resultsContainer.appendChild(card);
   });
 }
 
 function searchSales() {
+  if (isAdmin) return; // admin always sees everything
+
   const searchDate = normalizeDate(searchInput.value);
 
   if (!searchDate) {
@@ -175,15 +216,49 @@ function searchSales() {
   renderResults(matchingRecords);
 }
 
+/* ==============================
+   LOAD SALES
+============================== */
+
 async function loadSales(user) {
   searchNote.textContent = "Loading sales records...";
   resultsContainer.innerHTML = "";
 
   try {
+    if (isAdmin) {
+      // Admin: read every account's sales
+      const snapshot = await get(ref(db, "sales"));
+      allSales = [];
+
+      if (snapshot.exists()) {
+        Object.entries(snapshot.val()).forEach(([ownerUid, userSales]) => {
+          Object.entries(userSales || {}).forEach(([id, sale]) => {
+            allSales.push({ id, sale, ownerUid });
+          });
+        });
+      }
+
+      // newest first (uses createdAt if the sale has it)
+      allSales.sort(
+        (a, b) => (Number(b.sale.createdAt) || 0) - (Number(a.sale.createdAt) || 0)
+      );
+
+      searchNote.textContent =
+        `${allSales.length} sales record(s) from all accounts.`;
+
+      renderResults(allSales);
+      return;
+    }
+
+    // Normal user: only their own sales
     const snapshot = await get(ref(db, `sales/${user.uid}`));
 
     allSales = snapshot.exists()
-      ? Object.entries(snapshot.val()).map(([id, sale]) => ({ id, sale }))
+      ? Object.entries(snapshot.val()).map(([id, sale]) => ({
+          id,
+          sale,
+          ownerUid: user.uid
+        }))
       : [];
 
     searchNote.textContent =
@@ -197,6 +272,12 @@ async function loadSales(user) {
   }
 }
 
+function setupAdminView() {
+  searchContainer.hidden = true;
+  searchHeading.textContent = "All sales records";
+  searchSubtitle.textContent = "Every sale registered by all accounts.";
+}
+
 /* ==============================
    START
 ============================== */
@@ -207,7 +288,10 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
 
+  isAdmin = isAdminUser(user);
+
   showProfile(user);
+  if (isAdmin) setupAdminView();
   loadSales(user);
 });
 
