@@ -346,3 +346,12 @@ logoutButton.addEventListener("click", async () => {
     console.error("Sign out error:", error);
   }
 });
+
+
+const adminCreateSection = document.getElementById("adminCreateSection");
+function setupAdminView() {
+  searchContainer.hidden = true;
+  searchHeading.textContent = "All sales records";
+  searchSubtitle.textContent = "Every sale registered by all accounts.";
+  adminCreateSection.hidden = false;
+}

@@ -416,7 +416,9 @@ a:hover {
 .create-button span {
   font-size: 20px;
 }
-
+.create-section[hidden] {
+  display: none;
+}
 /* Responsive */
 
 @media(max-width: 650px) {
