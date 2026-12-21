@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Sales | BYD Furniture</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="paper-page">
+    <div class="paper-wrapper">
+
+      <!-- NAVIGATION -->
+      <nav class="paper-nav">
+        <a href="index.html">← Back to Dashboard</a>
+        <span>BYD FURNITURE</span>
+      </nav>
+
+      <!-- SALES PAPER -->
+      <div class="sales-paper">
+
+        <!-- TOP INFORMATION -->
+        <div class="paper-top">
+
+          <div class="paper-date">
+            <label for="salesDate">SALES DATE</label>
+            <input
+              type="text"
+              id="salesDate"
+              placeholder="DD/MM/YYYY"
+              required
+            >
+          </div>
+
+          <div class="paper-number">
+            <label for="referenceNumber">REFERENCE NUMBER</label>
+            <input
+              type="text"
+              id="referenceNumber"
+              placeholder="Enter reference"
+            >
+          </div>
+
+        </div>
+
+        <!-- TITLE -->
+        <div class="paper-heading">
+          <h1>Sales Record</h1>
+          <p>BYD FURNITURE • SALES MANAGEMENT</p>
+        </div>
+
+        <form id="salesForm">
+
+          <!-- CUSTOMER -->
+          <section class="form-section">
+
+            <div class="section-title">
+              <span>01</span>
+              <h2>Customer Information</h2>
+            </div>
+
+            <div class="customer-grid">
+
+              <div class="field">
+                <label for="customerName">Customer Name</label>
+                <input
+                  type="text"
+                  id="customerName"
+                  placeholder="Enter customer name"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="customerPhone">Phone Number</label>
+                <input
+                  type="tel"
+                  id="customerPhone"
+                  placeholder="Enter phone number"
+                >
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- PRODUCTS -->
+          <section class="form-section">
+
+            <div class="section-title">
+              <span>02</span>
+              <h2>Product Details</h2>
+            </div>
+
+            <div class="product-table">
+
+              <div class="product-header">
+                <span>#</span>
+                <span>Product</span>
+                <span>Code</span>
+                <span>Quantity</span>
+                <span>Total Price</span>
+                <span>Photo</span>
+              </div>
+
+              <div id="productRows">
+
+                <!-- PRODUCT 1 -->
+                <div class="product-row">
+
+                  <span class="row-number">1</span>
+
+                  <input
+                    type="text"
+                    name="productName"
+                    placeholder="Product name"
+                  >
+
+                  <input
+                    type="text"
+                    name="productCode"
+                    placeholder="Code"
+                  >
+
+                  <input
+                    type="number"
+                    name="quantity"
+                    placeholder="0"
+                    min="0"
+                    step="any"
+                  >
+
+                  <input
+                    type="number"
+                    name="totalPrice"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                  >
+
+                    <div class="product-photo-field">
+                    <label class="photo-upload-button">
+                        <span class="photo-upload-text">📷 Add photo</span>
+                        <input
+                        type="file"
+                        name="productImage"
+                        class="product-image-input"
+                        accept="image/*"
+                        >
+                    </label>
+
+                    <img class="product-image-preview" alt="Product preview" hidden>
+
+                    <small class="image-upload-status" aria-live="polite">No image selected</small>
+                    </div>
+
+                </div>
+
+                <!-- PRODUCT 2 -->
+                <div class="product-row">
+
+                  <span class="row-number">2</span>
+
+                  <input
+                    type="text"
+                    name="productName"
+                    placeholder="Product name"
+                  >
+
+                  <input
+                    type="text"
+                    name="productCode"
+                    placeholder="Code"
+                  >
+
+                  <input
+                    type="number"
+                    name="quantity"
+                    placeholder="0"
+                    min="0"
+                    step="any"
+                  >
+
+                  <input
+                    type="number"
+                    name="totalPrice"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                  >
+
+                <div class="product-photo-field">
+                <label class="photo-upload-button">
+                    <span class="photo-upload-text">📷 Add photo</span>
+                    <input
+                    type="file"
+                    name="productImage"
+                    class="product-image-input"
+                    accept="image/*"
+                    >
+                </label>
+
+                <img class="product-image-preview" alt="Product preview" hidden>
+
+                <small class="image-upload-status" aria-live="polite">No image selected</small>
+                </div>
+
+                  
+                </div>
+
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              id="addProductRow"
+              class="add-row-button"
+            >
+              + Add Another Product
+            </button>
+
+          </section>
+
+          <!-- PAYMENT -->
+          <section class="form-section">
+
+            <div class="section-title">
+              <span>03</span>
+              <h2>Payment Information</h2>
+            </div>
+
+            <div class="payment-grid">
+
+              <div class="field">
+                <label for="addedPrice">Added Price</label>
+                <input
+                  type="number"
+                  id="addedPrice"
+                  placeholder="0.00"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                >
+              </div>
+
+              <div class="field">
+                <label for="pricePaid">Price Paid</label>
+                <input
+                  type="number"
+                  id="pricePaid"
+                  placeholder="0.00"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                >
+              </div>
+
+              <div class="field">
+                <label for="priceUnpaid">Price Unpaid</label>
+                <input
+                  type="number"
+                  id="priceUnpaid"
+                  placeholder="0.00"
+                  readonly
+                >
+              </div>
+
+              <div class="field">
+                <label for="paymentDate">Payment Date</label>
+                <input
+                  type="text"
+                  id="paymentDate"
+                  placeholder="DD/MM/YYYY"
+                >
+              </div>
+
+              <div class="field">
+                <label for="remainingPaid">Remaining Paid</label>
+                <input
+                  type="number"
+                  id="remainingPaid"
+                  placeholder="0.00"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                >
+              </div>
+
+            </div>
+
+            <!-- PAYMENT SCREENSHOT -->
+            <div class="payment-screenshot-section">
+
+              <label
+                class="payment-photo-label"
+                for="paymentScreenshot"
+              >
+                <span>📷 Payment Screenshot</span>
+                <small>
+                  Upload the customer's payment receipt or screenshot.
+                </small>
+
+                <input
+                  type="file"
+                  id="paymentScreenshot"
+                  accept="image/*"
+                >
+              </label>
+
+              <img
+                id="paymentScreenshotPreview"
+                class="payment-screenshot-preview"
+                alt="Payment screenshot preview"
+                hidden
+              >
+
+            </div>
+
+            <!-- TOTAL -->
+            <div class="total-box">
+              <span>Grand Total</span>
+              <strong id="grandTotal">0.00</strong>
+            </div>
+
+          </section>
+
+          <!-- NOTES -->
+          <section class="form-section">
+
+            <div class="section-title">
+              <span>04</span>
+              <h2>Additional Notes</h2>
+            </div>
+
+            <div class="field">
+              <label for="salesNote">Notes</label>
+
+              <textarea
+                id="salesNote"
+                placeholder="Write any additional information here..."
+                rows="4"
+              ></textarea>
+            </div>
+
+          </section>
+
+          <!-- MESSAGE -->
+          <div
+            id="salesMessage"
+            class="sales-message"
+            aria-live="polite"
+          ></div>
+
+          <!-- ACTIONS -->
+          <div class="paper-actions">
+
+            <a href="index.html" class="cancel-button">
+              Cancel
+            </a>
+
+            <button
+              type="submit"
+              id="saveSalesButton"
+              class="save-button"
+            >
+              Save Sales Record
+            </button>
+
+          </div>
+
+        </form>
+
+        <!-- FOOTER -->
+        <div class="paper-footer">
+          BYD FURNITURE • SALES MANAGEMENT
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+<script type="module" src="js/photo-ui.js"></script>
+<script type="module" src="js/create-rol.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+    "firebase/database": "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"
+  }
+}
+</script>
+</body>
+</html>

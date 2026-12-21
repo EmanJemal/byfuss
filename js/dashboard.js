@@ -42,6 +42,7 @@ const searchHeading = document.querySelector(".search-section h2");
 const searchSubtitle = document.querySelector(".search-section .subtitle");
 const resultsContainer = document.getElementById("salesResults");
 const searchNote = document.getElementById("searchNote");
+const adminCreateSection = document.getElementById("adminCreateSection");
 
 let allSales = [];
 let isAdmin = false;
@@ -86,7 +87,6 @@ function normalizeDate(value) {
     .join("/");
 }
 
-// Who registered the sale (admin view)
 // Name shown for an account (admin view)
 function getOwnerName(items, ownerUid) {
   for (const { sale } of items) {
@@ -97,8 +97,12 @@ function getOwnerName(items, ownerUid) {
       sale.createdByEmail?.split("@")[0];
     if (name) return name;
   }
-  return ` ${String(ownerUid).slice(0, 6)}…`;
+  return `${String(ownerUid).slice(0, 6)}…`;
 }
+
+/* ==============================
+   SALE CARD + RESULTS
+============================== */
 
 function createSaleCard({ id, sale, ownerUid }) {
   const payment = getPaymentValues(sale);
@@ -108,6 +112,7 @@ function createSaleCard({ id, sale, ownerUid }) {
   const card = document.createElement("a");
   card.className = `sales-result-card ${statusClass}`;
 
+  // Admin needs the owner's uid so details.html opens the right record
   card.href = isAdmin
     ? `details.html?id=${encodeURIComponent(id)}&owner=${encodeURIComponent(ownerUid)}`
     : `details.html?id=${encodeURIComponent(id)}`;
@@ -139,6 +144,7 @@ function createSaleCard({ id, sale, ownerUid }) {
     <div class="result-open">View details →</div>
   `;
 
+  // textContent keeps names safe from HTML injection
   card.querySelector(".result-customer").textContent =
     sale.customer?.name || "Unnamed customer";
   card.querySelector(".result-date").textContent = sale.date || "No date";
@@ -185,7 +191,6 @@ function renderResults(records) {
       <div class="owner-grid"></div>
     `;
 
-    // textContent keeps names safe from HTML injection
     group.querySelector(".owner-name").textContent = getOwnerName(items, ownerUid);
     group.querySelector(".owner-count").textContent =
       `${items.length} sale${items.length === 1 ? "" : "s"}`;
@@ -196,6 +201,7 @@ function renderResults(records) {
     resultsContainer.appendChild(group);
   });
 }
+
 /* ==============================
    PROFILE
 ============================== */
@@ -220,9 +226,8 @@ function showProfile(user) {
 }
 
 /* ==============================
-   RESULTS
+   SEARCH (normal users)
 ============================== */
-
 
 function searchSales() {
   if (isAdmin) return; // admin always sees everything
@@ -301,10 +306,15 @@ async function loadSales(user) {
   }
 }
 
+/* ==============================
+   ADMIN VIEW
+============================== */
+
 function setupAdminView() {
   searchContainer.hidden = true;
   searchHeading.textContent = "All sales records";
   searchSubtitle.textContent = "Every sale registered by all accounts.";
+  adminCreateSection.hidden = false;
 }
 
 /* ==============================
@@ -346,12 +356,3 @@ logoutButton.addEventListener("click", async () => {
     console.error("Sign out error:", error);
   }
 });
-
-
-const adminCreateSection = document.getElementById("adminCreateSection");
-function setupAdminView() {
-  searchContainer.hidden = true;
-  searchHeading.textContent = "All sales records";
-  searchSubtitle.textContent = "Every sale registered by all accounts.";
-  adminCreateSection.hidden = false;
-}
