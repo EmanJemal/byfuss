@@ -249,19 +249,21 @@ document.getElementById("addProductRow").addEventListener("click", () => {
 ============================== */
 
 function calculateTotals() {
-  const prices = [...document.querySelectorAll('[name="totalPrice"]')];
-
-  const productTotal = prices.reduce(
-    (sum, input) => sum + (Number(input.value) || 0),
-    0
-  );
+  const productTotal = [...document.querySelectorAll('[name="totalPrice"]')]
+    .reduce((sum, input) => sum + (Number(input.value) || 0), 0);
 
   const addedPrice = Number(document.getElementById("addedPrice").value) || 0;
-  const paid = Number(document.getElementById("pricePaid").value) || 0;
   const remainingPaid = Number(document.getElementById("remainingPaid").value) || 0;
-
+  const paidInput = document.getElementById("pricePaid");
+  const fullPaid = document.getElementById("fullPaid").checked;
   const total = productTotal + addedPrice;
-  const unpaid = total - paid - remainingPaid;
+
+  paidInput.readOnly = fullPaid;
+  if (fullPaid) {
+    paidInput.value = Math.max(0, total - remainingPaid).toFixed(2);
+  }
+
+  const unpaid = total - (Number(paidInput.value) || 0) - remainingPaid;
 
   document.getElementById("grandTotal").textContent = total.toFixed(2);
   document.getElementById("priceUnpaid").value = Math.max(0, unpaid).toFixed(2);
@@ -270,6 +272,12 @@ function calculateTotals() {
 }
 
 form.addEventListener("input", calculateTotals);
+
+document.getElementById("fullPaid").addEventListener("change", (event) => {
+  if (!event.target.checked) document.getElementById("pricePaid").value = 0;
+  calculateTotals();
+});
+
 
 /* ==============================
    SAVE SALES RECORD

@@ -104,7 +104,7 @@ function getOwnerName(items, ownerUid) {
    SALE CARD + RESULTS
 ============================== */
 
-function createSaleCard({ id, sale, ownerUid }) {
+function createSaleCard({ id, sale, ownerUid, type }) {
   const payment = getPaymentValues(sale);
   const statusClass = payment.isPaid ? "paid" : "unpaid";
   const statusText = payment.isPaid ? "FULLY PAID" : "UNPAID";
@@ -117,6 +117,7 @@ function createSaleCard({ id, sale, ownerUid }) {
     ? `details.html?id=${encodeURIComponent(id)}&owner=${encodeURIComponent(ownerUid)}`
     : `details.html?id=${encodeURIComponent(id)}`;
 
+    if (type === "rol") card.href += "&type=rol";
   card.innerHTML = `
     <div class="sales-result-top">
       <div>
@@ -152,14 +153,14 @@ function createSaleCard({ id, sale, ownerUid }) {
   return card;
 }
 
-function renderResults(records) {
-  resultsContainer.innerHTML = "";
+function renderResults(records, container = resultsContainer) {
+  container.innerHTML = "";
 
   if (records.length === 0) {
-    resultsContainer.innerHTML = `
+    container.innerHTML = `
       <div class="empty-sales">
         <h3>No records found</h3>
-        <p>${isAdmin ? "No sales have been registered yet." : "Try another Ethiopian date."}</p>
+        <p>${isAdmin ? "No records have been registered yet." : "Try another Ethiopian date."}</p>
       </div>
     `;
     return;
@@ -167,7 +168,7 @@ function renderResults(records) {
 
   // Normal user: simple list
   if (!isAdmin) {
-    records.forEach((record) => resultsContainer.appendChild(createSaleCard(record)));
+    records.forEach((record) => container.appendChild(createSaleCard(record)));
     return;
   }
 
@@ -181,7 +182,6 @@ function renderResults(records) {
   groups.forEach((items, ownerUid) => {
     const group = document.createElement("details");
     group.className = "owner-group";
-    // group.open = true;   // uncomment to start with every group expanded
 
     group.innerHTML = `
       <summary class="owner-summary">
@@ -193,12 +193,12 @@ function renderResults(records) {
 
     group.querySelector(".owner-name").textContent = getOwnerName(items, ownerUid);
     group.querySelector(".owner-count").textContent =
-      `${items.length} sale${items.length === 1 ? "" : "s"}`;
+      `${items.length} record${items.length === 1 ? "" : "s"}`;
 
     const grid = group.querySelector(".owner-grid");
     items.forEach((record) => grid.appendChild(createSaleCard(record)));
 
-    resultsContainer.appendChild(group);
+    container.appendChild(group);
   });
 }
 
@@ -338,7 +338,11 @@ onAuthStateChanged(auth, async (user) => {
   isAdmin = isAdminUser(user);
 
   showProfile(user);
-  if (isAdmin) setupAdminView();
+  if (isAdmin) {
+    setupAdminView();
+    document.getElementById("rolSection").hidden = false;
+    loadRol();
+  }
   loadSales(user);
 });
 
@@ -356,3 +360,23 @@ logoutButton.addEventListener("click", async () => {
     console.error("Sign out error:", error);
   }
 });
+
+async function loadRol() {
+  const note = document.getElementById("rolNote");
+  note.textContent = "Loading rol records...";
+
+  try {
+    const snapshot = await get(ref(db, "rol"));
+    const records = Object.entries(snapshot.val() || {})
+      .flatMap(([ownerUid, items]) =>
+        Object.entries(items || {}).map(([id, sale]) =>
+          ({ id, sale, ownerUid, type: "rol" })))
+      .sort((a, b) => (b.sale.createdAt || 0) - (a.sale.createdAt || 0));
+
+    note.textContent = `${records.length} rol record(s) from all accounts.`;
+    renderResults(records, document.getElementById("rolResults"));
+  } catch (error) {
+    console.error("Loading rol error:", error);
+    note.textContent = "Unable to load rol records: " + error.message;
+  }
+}

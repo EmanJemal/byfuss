@@ -1697,7 +1697,16 @@ button.whatsapp-button {
   font-size: 11px;
   font-weight: 700;
 }
-
+.unpaid-row { display: flex; align-items: center; gap: 12px; }
+.sales-paper .field .unpaid-row > input { flex: 1; min-width: 0; }
+.sales-paper .field .full-paid {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0; white-space: nowrap; cursor: pointer;
+}
+.sales-paper .field .full-paid input {
+  width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0;
+}
+[hidden] { display: none !important; }
 /* 3 cards per row */
 .owner-grid {
   display: grid;

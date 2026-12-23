@@ -261,12 +261,13 @@
 
               <div class="field">
                 <label for="priceUnpaid">Price Unpaid</label>
-                <input
-                  type="number"
-                  id="priceUnpaid"
-                  placeholder="0.00"
-                  readonly
-                >
+                <div class="unpaid-row">
+                  <input type="number" id="priceUnpaid" placeholder="0.00" readonly>
+                  <label class="full-paid">
+                    <input type="checkbox" id="fullPaid">
+                    Full price paid
+                  </label>
+                </div>
               </div>
 
               <div class="field">

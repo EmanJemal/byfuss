@@ -1,390 +1,209 @@
 import { auth, db } from "./firebase.js";
-
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-  ref,
-  push,
-  set
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
+import { ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { fileToBase64 } from "./image-utils.js";
 
-/* ==============================
-   PAGE ELEMENTS
-============================== */
-
-const form = document.getElementById("salesForm");
-const message = document.getElementById("salesMessage");
-const saveButton = document.getElementById("saveSalesButton");
-const productRows = document.getElementById("productRows");
-
-/* ==============================
-   AUTH PROTECTION
-============================== */
+const $ = (id) => document.getElementById(id);
+const form = $("salesForm");
+const message = $("salesMessage");
+const saveButton = $("saveSalesButton");
+const productRows = $("productRows");
+const num = (value) => Number(value) || 0;
+const money = (value) => num(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.replace("login.html");
-  }
+  if (!user) window.location.replace("login.html");
 });
 
-/* ==============================
-   HELPERS
-============================== */
-
-function showMessage(text, success = false) {
-  message.textContent = text;
-  message.className = success
-    ? "sales-message success"
-    : "sales-message";
+function addRow() {
+  const row = document.createElement("div");
+  row.className = "product-row";
+  row.innerHTML = `
+    <span class="row-number">${productRows.children.length + 1}</span>
+    <input type="text" name="productName" placeholder="የዕቃ ስም">
+    <input type="text" name="productCode" placeholder="ኮድ">
+    <input type="number" name="quantity" placeholder="ብዛት" min="0" step="any">
+    <input type="number" name="unitPrice" placeholder="የአንዱ ዋጋ" min="0" step="0.01">
+    <input type="number" name="totalPrice" placeholder="ጠቅላላ ዋጋ" readonly>
+    <div class="product-photo-field">
+      <label class="photo-upload-button">
+        <span class="photo-upload-text">📷 ፎቶ ጨምር</span>
+        <input type="file" name="productImage" class="product-image-input" accept="image/*">
+      </label>
+      <img class="product-image-preview" alt="የዕቃ ፎቶ" hidden>
+      <small class="image-upload-status" aria-live="polite">ፎቶ አልተመረጠም</small>
+    </div>`;
+  productRows.appendChild(row);
 }
 
-function formatMoney(value) {
-  return (Number(value) || 0).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+function calculateTotals() {
+  let productTotal = 0;
+  productRows.querySelectorAll(".product-row").forEach((row) => {
+    const price = num(row.querySelector('[name="unitPrice"]').value);
+    const qty = num(row.querySelector('[name="quantity"]').value);
+    const lineTotal = price * qty;
+    row.querySelector('[name="totalPrice"]').value = price && qty ? lineTotal.toFixed(2) : "";
+    productTotal += lineTotal;
   });
+  const total = productTotal + num($("addedPrice").value);
+  const unpaid = total - num($("pricePaid").value) - num($("remainingPaid").value);
+  $("grandTotal").textContent = total.toFixed(2);
+  $("priceUnpaid").value = Math.max(0, unpaid).toFixed(2);
 }
 
-/* ==============================
-   WHATSAPP SHARE
-   Format (partly paid):
-     10/04/19
-     Hd sofa 1 pcs 380,000
-     Oval center table 1 pcs 180,000
-     Total 560,000
-     Kebd 100,000
-     Keri 460,000
-   Format (fully paid):
-     10/04/19
-     Hd sofa 1 pcs 380,000
-     Total 380,000
-     mulu tekefluwal
-   Product pictures and the payment screenshot are attached.
-============================== */
-
-const LABEL_PAID = "Kebd";
-const LABEL_UNPAID = "Keri";
-const LABEL_FULLY_PAID = "mulu tekefluwal";
-
-function formatAmount(value) {
-  return (Number(value) || 0).toLocaleString("en-US", {
-    maximumFractionDigits: 2
-  });
+function showPreview(img, file) {
+  if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+  if (file) img.src = URL.createObjectURL(file);
+  else img.removeAttribute("src");
+  img.hidden = !file;
 }
 
-// 10/04/2019 -> 10/04/19
-function shortDate(value) {
-  const parts = String(value || "")
-    .trim()
-    .replace(/\s*E\.C\.?$/i, "")
-    .split("/");
-
-  if (parts.length === 3 && parts[2].length === 4) {
-    parts[2] = parts[2].slice(2);
+form.addEventListener("change", (event) => {
+  const input = event.target;
+  if (input.type !== "file") return;
+  const file = input.files[0];
+  if (input.id === "paymentScreenshot") {
+    showPreview($("paymentScreenshotPreview"), file);
+    $("screenshotStatus").textContent = file ? `ተመርጧል፦ ${file.name}` : "ፎቶ አልተመረጠም";
+    return;
   }
-  return parts.join("/");
-}
+  const field = input.closest(".product-photo-field");
+  showPreview(field.querySelector(".product-image-preview"), file);
+  field.classList.toggle("has-image", Boolean(file));
+  field.querySelector(".photo-upload-text").textContent = file ? "📷 ፎቶ ቀይር" : "📷 ፎቶ ጨምር";
+  field.querySelector(".image-upload-status").textContent = file ? "ፎቶ ተመርጧል" : "ፎቶ አልተመረጠም";
+});
 
-function buildWhatsAppText(sale) {
-  const total = sale.payment.total;
-  const paid = sale.payment.pricePaid + sale.payment.remainingPaid;
+function buildText(sale) {
+  const { total, pricePaid, remainingPaid, addedPrice } = sale.payment;
+  const paid = pricePaid + remainingPaid;
   const unpaid = Math.max(0, total - paid);
-  const isFullyPaid = total > 0 && unpaid <= 0.001;
-
-  const lines = [shortDate(sale.date)];
-
-  sale.products
-    .filter((product) => product.name)
-    .forEach((product) => {
-      const qty = product.quantity || 1;
-      lines.push(
-        `${product.name} ${formatAmount(qty)} pcs ${formatAmount(product.totalPrice)}`
-      );
-    });
-
-  if (sale.payment.addedPrice > 0) {
-    lines.push(`Added price ${formatAmount(sale.payment.addedPrice)}`);
-  }
-
-  lines.push(`Total ${formatAmount(total)}`);
-
-  if (isFullyPaid) {
-    lines.push(LABEL_FULLY_PAID);
-  } else {
-    lines.push(`${LABEL_PAID} ${formatAmount(paid)}`);
-    lines.push(`${LABEL_UNPAID} ${formatAmount(unpaid)}`);
-  }
-
+  const date = sale.date.replace(/\s*(E\.C\.?|ዓ\.ም\.?)$/i, "").replace(/\/\d\d(\d\d)$/, "/$1");
+  const lines = [date];
+  sale.products.filter((p) => p.name).forEach((p) => {
+    lines.push(`${p.name} ${money(p.quantity || 1)} ፍሬ ${money(p.totalPrice)}`);
+  });
+  if (addedPrice > 0) lines.push(`ተጨማሪ ዋጋ ${money(addedPrice)}`);
+  lines.push(`ጠቅላላ ${money(total)}`);
+  if (total > 0 && unpaid <= 0.001) lines.push("ሙሉ ተከፍሏል");
+  else lines.push(`ቀብድ ${money(paid)}`, `ቀሪ ${money(unpaid)}`);
   return lines.filter(Boolean).join("\n");
 }
 
-// Turns a saved base64 image into a real File that can be shared
-async function dataUrlToFile(dataUrl, fileName) {
-  const response = await fetch(dataUrl);
-  const blob = await response.blob();
-  return new File([blob], fileName, { type: blob.type || "image/jpeg" });
+async function toFile(dataUrl, name) {
+  const blob = await (await fetch(dataUrl)).blob();
+  return new File([blob], name, { type: blob.type || "image/jpeg" });
 }
 
-async function buildShareFiles(sale) {
-  const files = [];
-
-  for (const [index, product] of sale.products.entries()) {
-    if (product.image) {
-      const label = (product.name || `product-${index + 1}`)
-        .replace(/[^\w\- ]+/g, "")
-        .trim() || `product-${index + 1}`;
-      files.push(await dataUrlToFile(product.image, `${label}.jpg`));
-    }
-  }
-
-  if (sale.paymentScreenshot) {
-    files.push(await dataUrlToFile(sale.paymentScreenshot, "payment-screenshot.jpg"));
-  }
-
-  return files;
-}
-
-async function showSavedWithWhatsApp(sale) {
-  const text = buildWhatsAppText(sale);
-  const files = await buildShareFiles(sale);
-
-  message.textContent = "";
-  message.className = "sales-message success";
-
-  const label = document.createElement("span");
-  label.textContent = "Sales record saved. ";
+async function showSaved(sale) {
+  const text = buildText(sale);
+  const images = sale.products.map((p) => p.image).concat(sale.paymentScreenshot).filter(Boolean);
+  const files = await Promise.all(images.map((url, i) => toFile(url, `picture-${i + 1}.jpg`)));
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "whatsapp-button";
-  button.textContent = files.length
-    ? `Send to WhatsApp (${files.length} picture${files.length > 1 ? "s" : ""})`
-    : "Send to WhatsApp group";
-
+  button.textContent = files.length ? `ወደ WhatsApp ላክ (${files.length} ፎቶ)` : "ወደ WhatsApp ላክ";
   const hint = document.createElement("div");
   hint.className = "whatsapp-hint";
 
   button.addEventListener("click", async () => {
-    // Copy the text too, so it can be pasted as a caption if WhatsApp drops it
     navigator.clipboard?.writeText(text).catch(() => {});
-
-    // Phones: share the pictures and text straight to WhatsApp
     if (files.length && navigator.canShare?.({ files })) {
       try {
         await navigator.share({ files, text });
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
-        console.error("Share error:", error);
       }
     }
-
-    // Fallback: open WhatsApp with the text, offer the pictures as downloads
-    window.open(
-      "https://wa.me/?text=" + encodeURIComponent(text),
-      "_blank",
-      "noopener"
-    );
-
-    if (files.length) {
-      hint.textContent =
-        "This browser cannot attach pictures automatically. Download them and attach them in WhatsApp: ";
-
-      files.forEach((file, index) => {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(file);
-        link.download = file.name;
-        link.textContent = `Picture ${index + 1}`;
-        hint.append(link, " ");
-      });
-    }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    if (!files.length) return;
+    hint.textContent = "ፎቶዎቹን አውርደው በ WhatsApp ያያይዙ፦ ";
+    files.forEach((file, i) => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      link.textContent = `ፎቶ ${i + 1}`;
+      hint.append(link, " ");
+    });
   });
 
-  message.append(label, button, hint);
+  message.className = "sales-message success";
+  message.replaceChildren("የሽያጭ መዝገቡ ተቀምጧል። ", button, hint);
 }
-
-/* ==============================
-   ADD PRODUCT ROW
-   (same markup as the rows in create.html, including the photo field)
-============================== */
-
-document.getElementById("addProductRow").addEventListener("click", () => {
-  const number = productRows.children.length + 1;
-
-  const row = document.createElement("div");
-  row.className = "product-row";
-
-  row.innerHTML = `
-    <span class="row-number">${number}</span>
-
-    <input type="text" name="productName" placeholder="Product name">
-    <input type="text" name="productCode" placeholder="Code">
-    <input type="number" name="quantity" placeholder="0" min="0" step="any">
-    <input type="number" name="totalPrice" placeholder="0.00" min="0" step="0.01">
-
-    <div class="product-photo-field">
-      <label class="photo-upload-button">
-        <span class="photo-upload-text">📷 Add photo</span>
-        <input
-          type="file"
-          name="productImage"
-          class="product-image-input"
-          accept="image/*"
-        >
-      </label>
-
-      <img class="product-image-preview" alt="Product preview" hidden>
-
-      <small class="image-upload-status" aria-live="polite">No image selected</small>
-    </div>
-  `;
-
-  productRows.appendChild(row);
-});
-
-/* ==============================
-   TOTALS
-============================== */
-
-function calculateTotals() {
-  const prices = [...document.querySelectorAll('[name="totalPrice"]')];
-
-  const productTotal = prices.reduce(
-    (sum, input) => sum + (Number(input.value) || 0),
-    0
-  );
-
-  const addedPrice = Number(document.getElementById("addedPrice").value) || 0;
-  const paid = Number(document.getElementById("pricePaid").value) || 0;
-  const remainingPaid = Number(document.getElementById("remainingPaid").value) || 0;
-
-  const total = productTotal + addedPrice;
-  const unpaid = total - paid - remainingPaid;
-
-  document.getElementById("grandTotal").textContent = total.toFixed(2);
-  document.getElementById("priceUnpaid").value = Math.max(0, unpaid).toFixed(2);
-
-  return { total, unpaid };
-}
-
-form.addEventListener("input", calculateTotals);
-
-/* ==============================
-   SAVE SALES RECORD
-   Structure: createdAt, createdBy, customer, date, note,
-   payment, products, referenceNumber
-   (plus paymentScreenshot and a photo in each product)
-============================== */
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-
   const user = auth.currentUser;
-
+  message.className = "sales-message";
   if (!user) {
-    showMessage("You are not signed in. Please log in again.");
+    message.textContent = "አልገቡም። እባክዎ እንደገና ይግቡ።";
     return;
   }
-
   saveButton.disabled = true;
-  saveButton.textContent = "Saving...";
-  showMessage("");
+  saveButton.textContent = "በማስቀመጥ ላይ...";
+  message.textContent = "";
 
   try {
     const rows = [...productRows.querySelectorAll(".product-row")];
-
-    const products = await Promise.all(rows.map(async (row) => {
-      const file = row.querySelector(".product-image-input")?.files[0];
-
+    const products = (await Promise.all(rows.map(async (row) => {
+      const get = (name) => row.querySelector(`[name="${name}"]`).value.trim();
       return {
-        name: row.querySelector('[name="productName"]').value.trim(),
-        code: row.querySelector('[name="productCode"]').value.trim(),
-        quantity: Number(row.querySelector('[name="quantity"]').value) || 0,
-        totalPrice: Number(row.querySelector('[name="totalPrice"]').value) || 0,
-        image: await fileToBase64(file)
+        name: get("productName"),
+        code: get("productCode"),
+        quantity: num(get("quantity")),
+        unitPrice: num(get("unitPrice")),
+        totalPrice: num(get("totalPrice")),
+        image: await fileToBase64(row.querySelector(".product-image-input").files[0])
       };
-    }));
+    }))).filter((p) => p.name || p.code || p.image);
 
-    const filledProducts = products.filter(
-      (product) => product.name || product.code || product.image
-    );
-
-    const screenshotFile = document.getElementById("paymentScreenshot").files[0];
-    const paymentScreenshot = await fileToBase64(screenshotFile, 1400, 0.75);
-
-    const addedPrice = Number(document.getElementById("addedPrice").value) || 0;
-
-    const productsTotal = filledProducts.reduce(
-      (sum, product) => sum + product.totalPrice,
-      0
-    );
-
+    const addedPrice = num($("addedPrice").value);
     const sale = {
-        createdBy: {
-        uid: user.uid,
-        name: user.displayName || user.email.split("@")[0],
-        email: user.email
-        },
-        createdAt: Date.now(),
-
-      date: document.getElementById("salesDate").value.trim(),
-      referenceNumber: document.getElementById("referenceNumber").value.trim(),
-
-      customer: {
-        name: document.getElementById("customerName").value.trim(),
-        phone: document.getElementById("customerPhone").value.trim()
-      },
-
-      products: filledProducts,
-
+      createdBy: { uid: user.uid, name: user.displayName || user.email.split("@")[0], email: user.email },
+      createdAt: Date.now(),
+      date: $("salesDate").value.trim(),
+      referenceNumber: $("referenceNumber").value.trim(),
+      customer: { name: $("customerName").value.trim(), phone: $("customerPhone").value.trim() },
+      products,
       payment: {
-        total: productsTotal + addedPrice,
+        total: products.reduce((sum, p) => sum + p.totalPrice, addedPrice),
         addedPrice,
-        pricePaid: Number(document.getElementById("pricePaid").value) || 0,
-        paymentDate: document.getElementById("paymentDate").value.trim(),
-        remainingPaid: Number(document.getElementById("remainingPaid").value) || 0
+        pricePaid: num($("pricePaid").value),
+        paymentDate: $("paymentDate").value.trim(),
+        remainingPaid: num($("remainingPaid").value)
       },
-
-      paymentScreenshot,
-
-      note: document.getElementById("salesNote").value.trim()
+      paymentScreenshot: await fileToBase64($("paymentScreenshot").files[0], 1400, 0.75),
+      note: $("salesNote").value.trim()
     };
 
-    const newRef = push(ref(db, `rol/${user.uid}`));
-    await set(newRef, sale);
+    await set(push(ref(db, `rol/${user.uid}`)), sale);
+    await showSaved(sale);
 
-    // Show "Saved" + the WhatsApp button (built before the form is cleared)
-    await showSavedWithWhatsApp(sale);
-
-    // Clear the form and the photo previews for the next record
     form.reset();
-
-    document.querySelectorAll(".product-image-preview, .payment-screenshot-preview")
-      .forEach((img) => {
-        img.hidden = true;
-        img.removeAttribute("src");
-      });
-
-    document.querySelectorAll(".image-upload-status")
-      .forEach((status) => { status.textContent = "No image selected"; });
-
-    document.querySelectorAll(".product-photo-field")
-      .forEach((field) => field.classList.remove("has-image", "has-error"));
-
-    document.querySelectorAll(".photo-upload-text")
-      .forEach((text) => { text.textContent = "📷 Add photo"; });
-
+    productRows.querySelectorAll(".product-photo-field").forEach((field) => {
+      field.classList.remove("has-image", "has-error");
+      showPreview(field.querySelector("img"), null);
+      field.querySelector(".photo-upload-text").textContent = "📷 ፎቶ ጨምር";
+      field.querySelector(".image-upload-status").textContent = "ፎቶ አልተመረጠም";
+    });
+    showPreview($("paymentScreenshotPreview"), null);
+    $("screenshotStatus").textContent = "የደንበኛውን ደረሰኝ ወይም ስክሪንሾት ያስገቡ።";
     calculateTotals();
-
   } catch (error) {
     console.error("Save error:", error);
-    showMessage("Could not save: " + error.message);
+    message.textContent = /permission.denied/i.test(error.message)
+      ? "ማስቀመጥ አልተቻለም፦ ፈቃድ የለዎትም።"
+      : "ማስቀመጥ አልተቻለም፦ " + error.message;
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = "Save Sales Record";
+    saveButton.textContent = "መዝገቡን አስቀምጥ";
   }
 });
 
+$("addProductRow").addEventListener("click", addRow);
+form.addEventListener("input", calculateTotals);
+addRow();
+addRow();
 calculateTotals();
