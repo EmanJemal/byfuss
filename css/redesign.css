@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap');
+
+/* ==============================
+   REDESIGN: WALNUT & GREEN
+   (load after style.css)
+============================== */
+:root{--bg:#f3f4f1;--surface:#fff;--ink:#1f1a17;--muted:#6f6a64;--line:#dedfd9;--walnut:#3a271d;--oak:#c8975a;--green:#1f5443;--green-dark:#163d31;--tint:#e9f0ec;--serif:'Fraunces',Georgia,serif}
+body,.paper-page{background:var(--bg);color:var(--ink)}
+h1,h2,.logo,.total-box strong,.owner-name,.result-customer{font-family:var(--serif);letter-spacing:-.3px}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--oak);outline-offset:2px}
+.logo,.dashboard-header a.logo{color:var(--walnut);text-decoration:none}
+.logo span{color:var(--oak);margin-left:5px}
+.subtitle,.switch-page{color:var(--muted)}
+
+button,.create-button,.save-button{background:var(--green);border-radius:8px}
+button:hover,.create-button:hover,.save-button:hover{background:var(--green-dark)}
+input,.sales-paper .field input,.sales-paper textarea{border-color:var(--line);border-radius:8px}
+input:focus,.sales-paper .field input:focus,.sales-paper textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,84,67,.14)}
+
+.auth-card,.dashboard-card{border-radius:12px;border:1px solid var(--line);border-top:8px solid var(--walnut);box-shadow:none}
+
+/* Dashboard: search first, account details last */
+.main-dashboard{display:flex;flex-direction:column;max-width:1080px;padding-top:24px}
+.dashboard-header{order:0;margin-bottom:20px}
+.welcome-section{order:1;margin:0;padding:38px 36px;color:#fff;border-radius:14px;border-bottom:6px solid var(--oak);background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.18) 118px 120px),var(--walnut)}
+.welcome-section h1{font-size:40px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.welcome-section .subtitle{color:#e6d9cc;margin-top:6px}
+.welcome-section .eyebrow,.create-section .eyebrow,.section-heading .eyebrow{display:none}
+.search-section{order:2;margin-top:40px}
+.create-section{order:3;margin-top:24px}
+#adminCreateSection{order:4}
+#rolSection{order:5}
+.profile-card{order:6;margin-top:40px}
+
+.header-logout{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.header-logout:hover{background:var(--surface)}
+
+.search-container{border:2px solid var(--walnut);border-radius:12px;padding:6px 6px 6px 16px;margin-top:16px}
+.search-container:focus-within{border-color:var(--green)}
+.search-icon{color:var(--walnut)}
+.search-note{color:var(--muted);font-size:12px}
+
+.create-section{background:var(--tint);border:0;border-radius:12px;padding:24px 28px}
+
+.profile-card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:28px 0 0}
+.avatar{background:var(--walnut);color:#f1d9b8;border-radius:50%;width:54px;height:54px;font-family:var(--serif)}
+.profile-label,.detail-label{letter-spacing:0;font-size:12px;font-weight:500;color:var(--muted);text-transform:lowercase}
+.profile-label::first-letter,.detail-label::first-letter{text-transform:uppercase}
+.profile-divider{margin:20px 0;background:var(--line)}
+
+/* Sales result cards */
+.sales-result-card{border:1px solid var(--line);border-top:5px solid #b5393b;border-radius:10px}
+.sales-result-card.paid{border-top-color:var(--green)}
+.sales-result-card:hover{box-shadow:0 8px 20px rgba(58,39,29,.12);text-decoration:none}
+.owner-group{background:#e8e9e4}
+.sales-result-top{flex-wrap:wrap}
+
+/* Sales form and details */
+.sales-paper{background:var(--surface);border:1px solid var(--line);border-top:10px solid var(--walnut);border-radius:12px;box-shadow:none}
+.paper-heading h1{font-family:var(--serif);color:var(--walnut)}
+.section-title span{background:var(--walnut);color:#f1d9b8;border-radius:50%}
+.section-title h2{color:var(--walnut)}
+.product-header,.details-table th{background:var(--tint);color:var(--green-dark)}
+.add-row-button,.add-row-button:hover{background:var(--tint);color:var(--green);border-color:#c9dad2}
+.total-box{background:var(--walnut);border-color:var(--walnut)}
+.total-box span{color:#e6d9cc}
+.total-box strong{color:#fff}
+.sales-paper .product-row input:focus{background:var(--tint);border-color:var(--green)}
+.photo-upload-button,.payment-photo-label{background:#faf7f2;border-color:var(--oak);color:var(--walnut)}
+.photo-upload-button:hover,.photo-upload-button:focus-within,.payment-photo-label:hover,.payment-photo-label:focus-within{background:#f4ebdf;border-color:var(--walnut)}
+.details-summary>div,.details-note{background:var(--bg)}
+.details-summary .details-outstanding.unpaid{background:#fbeaea}
+.details-summary .details-outstanding.paid{background:#e4f2ea}
+.logout-button{background:#a93436}.logout-button:hover{background:#8d2a2c}
+button.whatsapp-button,.whatsapp-button{background:#25d366;color:#0b2e17}
+button.whatsapp-button:hover,.whatsapp-button:hover{background:#1ebe5b;color:#0b2e17}
+
+@media(max-width:650px){
+  .welcome-section{padding:26px 20px}
+  .welcome-section h1{font-size:30px}
+  .search-container{flex-wrap:wrap;padding:10px}
+  .search-button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,18 @@
+/* Search results: load this last */
+.main-dashboard .sales-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.main-dashboard .owner-group,.main-dashboard .empty-sales{grid-column:1/-1}
+.main-dashboard .owner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:4px 0 16px}
+.main-dashboard .sales-result-card{display:flex;flex-direction:column;padding:18px;background:#fff;color:#171a20;border:1px solid #e8e8e8;border-radius:14px;text-decoration:none}
+.main-dashboard .sales-result-card:hover,.main-dashboard .sales-result-card:focus-visible{background:#fff;border-color:#171a20;box-shadow:0 8px 22px rgba(0,0,0,.08);text-decoration:none}
+.main-dashboard .sales-result-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.main-dashboard .result-customer{font-size:17px;font-weight:600;margin:0;overflow-wrap:anywhere}
+.main-dashboard .result-date{font-size:12px;color:#777;margin-top:4px}
+.main-dashboard .payment-badge{padding:5px 10px;border-radius:20px;font-size:10px}
+.main-dashboard .payment-badge.paid{background:#e6f5ec;color:#16713f}
+.main-dashboard .payment-badge.unpaid{background:#fdeceb;color:#b3261e}
+.main-dashboard .sales-result-bottom{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #eee}
+.main-dashboard .sales-result-bottom div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.main-dashboard .sales-result-bottom span{font-size:12px;color:#777}
+.main-dashboard .sales-result-bottom strong{font-size:14px;font-variant-numeric:tabular-nums}
+.main-dashboard .sales-result-bottom div:last-child strong{font-size:19px}
+.main-dashboard .result-open{display:none}

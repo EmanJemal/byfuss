@@ -1,0 +1,96 @@
+/* BYD clean electric-car style: load after style.css */
+:root{--ink:#161616;--muted:#6b6b6b;--line:#e6e6e6;--soft:#f7f7f7;--red:#b3261e;--green:#1b6e46}
+body,.paper-page{background:#fff;color:var(--ink)}
+h1,h2{font-weight:600;letter-spacing:-.5px}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.logo,.dashboard-header a.logo{color:var(--ink);text-decoration:none;font-size:18px}
+.logo span{color:var(--muted);font-weight:500;margin-left:4px}
+.eyebrow,.search-icon,.status-dot,.paper-heading p,.whatsapp-button::before{display:none}
+.subtitle,.switch-page,.search-note{color:var(--muted)}
+
+/* Controls */
+button,.create-button,.save-button,.logout-button{background:var(--ink);color:#fff;border-radius:6px}
+button:hover,.create-button:hover,.save-button:hover,.logout-button:hover{background:#3a3a3a;color:#fff}
+.header-logout,.add-row-button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.header-logout:hover,.add-row-button:hover{background:var(--soft);color:var(--ink)}
+input,.sales-paper .field input,.sales-paper textarea{border-color:var(--line);border-radius:6px}
+input:focus,.sales-paper .field input:focus,.sales-paper textarea:focus{border-color:var(--ink);box-shadow:none}
+
+/* Cards become plain space and hairlines */
+.auth-card,.dashboard-card,.profile-card,.sales-paper{box-shadow:none;border:0;border-radius:0;background:#fff}
+.main-dashboard{display:flex;flex-direction:column;max-width:760px}
+.dashboard-header{order:0;margin-bottom:56px}
+.welcome-section{order:1;margin:0}
+.welcome-section h1{font-size:30px;overflow-wrap:anywhere}
+.welcome-section .subtitle{margin-top:4px}
+.search-section{order:2;margin-top:32px}
+.create-section{order:3;margin-top:40px;padding:24px 0;background:none;border:0;border-top:1px solid var(--line);border-radius:0}
+#adminCreateSection{order:4;margin-top:0}
+#rolSection{order:5}
+.profile-card{order:6;margin-top:24px;padding:24px 0 0;border-top:1px solid var(--line)}
+.section-heading h2,.create-section h2{font-size:18px}
+
+.search-container{border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:0 0 8px;margin-top:8px}
+.search-container input{padding-left:0}
+
+.avatar{width:44px;height:44px;font-size:17px;border-radius:50%;background:var(--soft);color:var(--ink)}
+.account-status{background:none;color:var(--muted);padding:0}
+.profile-label,.detail-label{letter-spacing:0;font-weight:500;font-size:11px}
+.profile-divider{margin:18px 0}
+
+/* Records */
+.sales-results{gap:0}
+.sales-result-card,.sales-result-card.paid{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:20px 0}
+.sales-result-card:hover{transform:none;box-shadow:none;background:var(--soft);text-decoration:none}
+.sales-result-bottom{border:0;padding-top:0;margin-top:14px}
+.payment-badge,.payment-badge.paid,.payment-badge.unpaid{background:none;padding:0}
+.payment-badge.paid{color:var(--green)}
+.payment-badge.unpaid,.outstanding-value{color:var(--red)}
+.owner-group{background:none;border-bottom:1px solid var(--line);border-radius:0}
+.owner-summary{padding:18px 0}
+.owner-grid{grid-template-columns:1fr;padding:0 0 12px 24px;gap:0}
+.owner-name{font-size:16px}
+.empty-sales{border-color:var(--line)}
+
+/* Sales form and details */
+.paper-nav{color:var(--muted)}
+.paper-heading{margin:32px 0;text-align:left}
+.paper-heading h1{font-family:inherit;font-size:32px;font-weight:600;color:var(--ink)}
+.section-title span{display:none}
+.section-title h2{color:var(--ink);font-size:16px}
+.product-header,.details-table th{background:none;border-bottom:1px solid var(--ink);border-radius:0;color:var(--muted)}
+.total-box{background:none;border:0;border-top:2px solid var(--ink);border-radius:0;padding:20px 0}
+.total-box strong{color:var(--ink)}
+.details-summary>div,.details-note{background:var(--soft);border-radius:6px}
+.photo-upload-button,.payment-photo-label,.photo-upload-button:hover,.payment-photo-label:hover{background:#fff;border-color:#bbb;color:var(--ink)}
+.paper-footer{display:none}
+button.whatsapp-button,.whatsapp-button,.whatsapp-button:hover{background:#fff;color:var(--ink);border:1px solid var(--line)}
+
+/* Car-interface look */
+:root{--ink:#171a20;--muted:#5c5e62;--soft:#f4f4f4;--line:#eee;--blue:#3e6ae1}
+body,button,input,textarea{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2{font-weight:500;letter-spacing:0}
+.logo,.dashboard-header a.logo{text-transform:uppercase;letter-spacing:5px;font-size:14px;font-weight:600}
+.logo span{color:var(--ink);margin-left:8px}
+.main-dashboard{max-width:900px}
+.welcome-section{text-align:center;padding:24px 0}
+.welcome-section h1{font-size:40px}
+.search-container{border:0;background:var(--soft);border-radius:4px;padding:4px}
+.search-container:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.search-container input,.search-container input:disabled{background:transparent;padding-left:14px}
+.section-heading{text-align:center}
+input,.sales-paper .field input,.sales-paper textarea{background:var(--soft);border:2px solid transparent;border-radius:4px}
+input:focus,.sales-paper .field input:focus,.sales-paper textarea:focus{background:#fff;border-color:var(--blue)}
+button,.create-button,.save-button{background:var(--blue);border-radius:4px;font-weight:500}
+button:hover,.create-button:hover,.save-button:hover{background:#3457b1}
+.create-button{justify-content:center;min-width:220px}
+.header-logout,.add-row-button,.logout-button{background:var(--soft);color:var(--ink);border:0}
+.header-logout:hover,.add-row-button:hover,.logout-button:hover{background:#e6e6e6;color:var(--ink)}
+.paper-heading{text-align:center}
+.paper-heading h1{font-size:40px;font-weight:500}
+:focus-visible{outline-color:var(--blue)}
+@media(max-width:650px){
+  .welcome-section h1,.paper-heading h1{font-size:30px}
+  .create-button,.search-button{width:100%}
+}

@@ -331,9 +331,11 @@ form.addEventListener("submit", async (event) => {
 
     const sale = {
         createdBy: {
-        uid: user.uid,
-        name: user.displayName || user.email.split("@")[0],
-        email: user.email
+          uid: user.uid,
+          name: user.email?.toLowerCase() === "semhalberihun090909@gmail.com"
+            ? "samhar"
+            : (user.displayName || user.email?.split("@")[0] || "Unknown"),
+          email: user.email
         },
         createdAt: Date.now(),
 
