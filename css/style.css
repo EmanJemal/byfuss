@@ -1722,6 +1722,10 @@ button.whatsapp-button {
 .owner-grid .sales-result-bottom {
   gap: 14px 20px;
 }
+/* Admin: product not taken */
+.sales-results a.sales-result-card.not-taken-sale {
+  background: #fffaf3 !important
+}
 
 @media (max-width: 950px) {
   .owner-grid {

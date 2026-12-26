@@ -72,6 +72,14 @@ function createSaleCard({ id, sale, ownerUid, type }) {
 
   card.querySelector(".result-customer").textContent = sale.customer?.name || "Unnamed customer";
   card.querySelector(".result-date").textContent = sale.date || "No date";
+  if (isAdmin && sale.notTaken) {
+    card.classList.add("not-taken-sale");
+
+    const label = document.createElement("div");
+    label.className = "not-taken-label";
+    label.textContent = "አልተወሰደም";
+    card.querySelector(".result-date").after(label);
+  }
   return card;
 }
 

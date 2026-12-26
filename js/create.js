@@ -339,6 +339,7 @@ form.addEventListener("submit", async (event) => {
         },
         createdAt: Date.now(),
 
+
       date: document.getElementById("salesDate").value.trim(),
       referenceNumber: document.getElementById("referenceNumber").value.trim(),
 
@@ -347,7 +348,9 @@ form.addEventListener("submit", async (event) => {
         phone: document.getElementById("customerPhone").value.trim()
       },
 
-      products: filledProducts,
+      
+        products: filledProducts,
+        notTaken: document.getElementById("notTaken").checked,
 
       payment: {
         total: productsTotal + addedPrice,

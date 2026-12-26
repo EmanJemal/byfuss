@@ -75,7 +75,25 @@ input:focus,.sales-paper .field input:focus,.sales-paper textarea:focus{border-c
 .logout-button{background:#a93436}.logout-button:hover{background:#8d2a2c}
 button.whatsapp-button,.whatsapp-button{background:#25d366;color:#0b2e17}
 button.whatsapp-button:hover,.whatsapp-button:hover{background:#1ebe5b;color:#0b2e17}
+/* Admin: product not taken */
+.sales-result-card.not-taken-sale {
+  border-top-color: #f97316;
+}
 
+/* Not taken AND not fully paid: half orange, half red */
+.sales-result-card.not-taken-sale.unpaid {
+  border-top-color: transparent;
+  background:
+    linear-gradient(90deg, #f97316 50%, #b5393b 50%) top / 100% 5px no-repeat border-box,
+    var(--surface);
+}
+
+.not-taken-label {
+  margin-top: 6px;
+  color: #c2410c;
+  font-size: 13px;
+  font-weight: 700;
+}
 @media(max-width:650px){
   .welcome-section{padding:26px 20px}
   .welcome-section h1{font-size:30px}
