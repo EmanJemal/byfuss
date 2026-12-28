@@ -128,13 +128,26 @@ function section(number, title, body) {
     </section>`;
 }
 
+/* ===== PAYMENT SCREENSHOTS (up to 4) ===== */
+function screenshotSlots(sale) {
+  const pay = sale.payment || {};
+  // older records may keep the first screenshot inside payment
+  const firstPath = sale.paymentScreenshot ? "paymentScreenshot"
+    : pay.screenshot ? "payment.screenshot"
+    : pay.paymentScreenshot ? "payment.paymentScreenshot"
+    : "paymentScreenshot";
+
+  return [
+    { path: firstPath, src: safeImage(sale.paymentScreenshot || pay.screenshot || pay.paymentScreenshot) },
+    ...[2, 3, 4].map((n) => ({ path: `paymentScreenshot${n}`, src: safeImage(sale[`paymentScreenshot${n}`]) }))
+  ];
+}
+
 function renderSale(sale) {
   const payment = paymentValues(sale);
   const customer = sale.customer || {};
   const products = Array.isArray(sale.products) ? sale.products : [];
-  const screenshot = safeImage(
-    sale.paymentScreenshot || sale.payment?.screenshot || sale.payment?.paymentScreenshot
-  );
+  const screenshots = screenshotSlots(sale).filter((slot) => slot.src);
   const status = payment.isPaid ? "paid" : "unpaid";
 
   detailsDate.textContent = sale.date || "No sales date";
@@ -192,8 +205,9 @@ function renderSale(sale) {
         </div>
       </div>`)}
 
-    ${section("03", "Payment screenshot", screenshot
-      ? `<img class="details-screenshot" src="${escapeHTML(screenshot)}" alt="Payment screenshot" data-full>`
+    ${section("03", "Payment screenshots", screenshots.length
+      ? screenshots.map((slot, i) =>
+          `<img class="details-screenshot" style="margin-bottom:16px" src="${escapeHTML(slot.src)}" alt="Payment screenshot ${i + 1}" data-full>`).join("")
       : `<p class="details-note">No payment screenshot was uploaded.</p>`)}
 
     ${section("04", "Notes", `
@@ -285,8 +299,7 @@ const grid = (body) => `<div class="payment-grid" style="margin-bottom:24px">${b
 function renderEditor(sale) {
   const pay = sale.payment || {};
   const products = sale.products || [];
-  const shotPath = pay.screenshot ? "payment.screenshot"
-    : pay.paymentScreenshot ? "payment.paymentScreenshot" : "paymentScreenshot";
+
 
   detailsContent.innerHTML = `<form id="editForm" style="display:block;margin-top:20px">
     ${grid(field("Sales date", "date", sale.date) + field("Reference", "referenceNumber", sale.referenceNumber) +
@@ -302,8 +315,12 @@ function renderEditor(sale) {
       field("Original amount paid", "payment.pricePaid", pay.pricePaid, "number") +
       getInstallments(pay).map((item, i) =>
         field(`Payment ${i + 1} date`, `payment.installments.${i}.date`, item.date) +
-        field(`Payment ${i + 1} amount`, `payment.installments.${i}.amount`, item.amount, "number")).join("") +
-      photoField("New payment screenshot", shotPath)))}
+        field(`Payment ${i + 1} amount`, `payment.installments.${i}.amount`, item.amount, "number")).join(""))) }
+    ${section("", "Payment screenshots", grid(screenshotSlots(sale).map((slot, i) => `
+      <div>
+        ${slot.src ? `<img class="details-thumb" src="${escapeHTML(slot.src)}" alt="Screenshot ${i + 1}" data-full>` : ""}
+        ${photoField(slot.src ? `Replace screenshot ${i + 1}` : `Add screenshot ${i + 1}`, slot.path)}
+      </div>`).join("")))}
     ${section("", "Notes", field("First note", "note", sale.note, "area") +
       Object.entries(sale.notes || {}).map(([key, n]) => field("Added note", `notes.${key}.text`, n.text, "area")).join(""))}
     <div class="paper-actions">
