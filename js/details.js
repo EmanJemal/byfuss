@@ -1,7 +1,7 @@
 import { auth, db } from "./firebase.js";
 import { saveCache, readCache, clearCache } from "./cache.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { ref, get, update, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { ref, get, update, push, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* ===== PAGE ELEMENTS ===== */
 const params = new URLSearchParams(window.location.search);
@@ -142,7 +142,65 @@ function screenshotSlots(sale) {
     ...[2, 3, 4].map((n) => ({ path: `paymentScreenshot${n}`, src: safeImage(sale[`paymentScreenshot${n}`]) }))
   ];
 }
+function screenshotUpload(sale) {
+  const free = screenshotSlots(sale).filter((slot) => !slot.src).length;
+  if (!free) return `<p class="details-note">All 4 screenshots have been added.</p>`;
+  return `
+    <div class="field">
+    <div class="field shot-upload">
+      <label>Add screenshot (${free} left)</label>
+      <input type="file" id="addScreenshot" accept="image/*" multiple>
+    </div>
+    <p id="screenshotMessage" class="sales-message"></p>`;
+}
 
+async function addScreenshots(input) {
+  const files = [...input.files];
+  if (!files.length) return;
+  if (!confirm(`Upload ${files.length} screenshot(s)? Sales users cannot replace them later.`)) {
+    input.value = "";
+    return;
+  }
+
+  input.disabled = true;
+  let added = 0;
+  let message;
+  try {
+    let fresh = (await get(ref(db, salePath))).val();
+    if (!fresh) throw new Error("This record no longer exists.");
+
+    for (const file of files) {
+      const image = await shrink(file);
+      let saved = false;
+      // try each empty slot; never write over a filled one
+      for (const slot of screenshotSlots(fresh).filter((s) => !s.src)) {
+        const path = `${salePath}/${slot.path.replace(".", "/")}`;
+        const result = await runTransaction(ref(db, path), (old) => (old ? undefined : image));
+        fresh = (await get(ref(db, salePath))).val();
+        if (result.committed) { saved = true; break; }
+      }
+      if (!saved) break;
+      added++;
+    }
+
+    currentSale = fresh;
+    message = added === files.length
+      ? `${added} screenshot(s) added.`
+      : `Only ${added} added. The limit is 4.`;
+  } catch (error) {
+    message = "Unable to add screenshot: " + error.message;
+  }
+
+  showSale(currentSale);
+  const box = $("screenshotMessage");
+  if (box) box.textContent = message;
+  else showMessage(message);
+  await refreshCache(currentSale);
+}
+
+detailsContent.addEventListener("change", (event) => {
+  if (event.target.id === "addScreenshot") addScreenshots(event.target);
+});
 function renderSale(sale) {
   const payment = paymentValues(sale);
   const customer = sale.customer || {};
@@ -205,10 +263,10 @@ function renderSale(sale) {
         </div>
       </div>`)}
 
-    ${section("03", "Payment screenshots", screenshots.length
-      ? screenshots.map((slot, i) =>
-          `<img class="details-screenshot" style="margin-bottom:16px" src="${escapeHTML(slot.src)}" alt="Payment screenshot ${i + 1}" data-full>`).join("")
-      : `<p class="details-note">No payment screenshot was uploaded.</p>`)}
+    ${section("03", "Payment screenshots", (screenshots.length
+      ? `<div class="shot-gallery">${screenshots.map((slot, i) =>
+          `<img class="details-screenshot" src="${escapeHTML(slot.src)}" alt="Payment screenshot ${i + 1}" data-full>`).join("")}</div>`
+      : `<p class="details-note">No payment screenshot was uploaded.</p>`) + screenshotUpload(sale))}
 
     ${section("04", "Notes", `
       <div id="notesList">${notesHTML(sale)}</div>
