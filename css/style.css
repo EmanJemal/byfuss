@@ -1710,7 +1710,7 @@ button.whatsapp-button {
 /* 3 cards per row */
 .owner-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding: 4px 20px 22px;
 }
@@ -1726,7 +1726,18 @@ button.whatsapp-button {
 .sales-results a.sales-result-card.not-taken-sale {
   background: #fffaf3 !important
 }
-
+.color-picker { display: flex; gap: 8px; }
+.color-picker .color-dot {
+  width: 30px; height: 30px; padding: 0;
+  border-radius: 50%; border: 3px solid #fff; opacity: .35;
+}
+.color-picker .orange { background: #f59e0b; }
+.color-picker .red    { background: #dc3545; }
+.color-picker .green  { background: #16a34a; }
+.color-picker .color-dot.selected { opacity: 1; box-shadow: 0 0 0 3px #30394b; }
+.details-table tbody tr:has(.color-dot.orange.selected) td { background: #ffedd5 !important; }
+.details-table tbody tr:has(.color-dot.red.selected) td    { background: #fee2e2 !important; }
+.details-table tbody tr:has(.color-dot.green.selected) td  { background: #dcfce7 !important; }
 @media (max-width: 950px) {
   .owner-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

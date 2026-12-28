@@ -86,7 +86,39 @@ detailsContent.addEventListener("click", (event) => {
   const img = event.target.closest("[data-full]");
   if (img) openLightbox(img.src);
 });
+/* ===== PRODUCT COLORS (admin and rol: no product photos) ===== */
+const COLORS = ["orange", "red", "green"];
+const usesColors = () => node === "rol" || isAdmin;
 
+function colorPicker(product, index) {
+  return `<div class="color-picker">${COLORS.map((color) => `
+    <button type="button" class="color-dot ${color} ${product.color === color ? "selected" : ""}"
+      data-color="${color}" data-index="${index}" aria-label="${color}"></button>`).join("")}</div>`;
+}
+
+function paintColors() {
+  detailsContent.querySelectorAll(".color-dot").forEach((dot) => {
+    const saved = currentSale.products?.[dot.dataset.index]?.color;
+    dot.classList.toggle("selected", saved === dot.dataset.color);
+  });
+}
+
+async function saveColor(dot) {
+  const { index, color } = dot.dataset;
+  try {
+    await set(ref(db, `${salePath}/products/${index}/color`), color);
+    currentSale.products[index].color = color;
+    paintColors();
+    await refreshCache(currentSale);
+  } catch (error) {
+    alert("Unable to save color: " + error.message);
+  }
+}
+
+detailsContent.addEventListener("click", (event) => {
+  const dot = event.target.closest(".color-dot");
+  if (dot) saveColor(dot);
+});
 /* ===== RENDER ===== */
 function section(number, title, body) {
   return `
@@ -122,10 +154,10 @@ function renderSale(sale) {
             <td>${img
               ? `<img class="details-thumb" src="${escapeHTML(img)}" alt="Product ${index + 1} photo" data-full>`
               : `<span class="no-photo">No photo</span>`}</td>
+            ${usesColors() ? `<td>${colorPicker(product, index)}</td>` : ""}
           </tr>`;
       }).join("")
-    : `<tr><td colspan="6">No products recorded.</td></tr>`;
-
+    : `<tr><td colspan="7">No products recorded.</td></tr>`;
   const summary = [
     ["Total sales", payment.total],
     ["Added price", sale.payment?.addedPrice],
@@ -146,7 +178,7 @@ function renderSale(sale) {
     ${section("01", "Products sold", `
       <div class="details-table-wrap">
         <table class="details-table">
-          <thead><tr><th>#</th><th>Product</th><th>Code</th><th>Quantity</th><th>Total price</th><th>Photo</th></tr></thead>
+          <thead><tr><th>#</th><th>Product</th><th>Code</th><th>Quantity</th><th>Total price</th><th>Photo</th></tr><th>${usesColors() ? "Color" : "Photo"}</th></thead>
           <tbody>${productRows}</tbody>
         </table>
       </div>`)}
@@ -400,6 +432,10 @@ async function loadSale(user) {
     if (!currentSale) return fail("Sales record not found.");
     renderSale(currentSale);
     editButton.hidden = !isAdmin;
+      if (usesColors() && saved) { // get the newest colors, not the cached ones
+    const products = (await get(ref(db, `${salePath}/products`))).val();
+    if (products) { currentSale.products = products; paintColors(); }
+  }
   } catch (error) {
     console.error("Loading details error:", error);
     fail("Unable to load this sales record: " + error.message);
