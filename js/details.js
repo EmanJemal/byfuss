@@ -418,27 +418,71 @@ async function refreshCache(sale) {
   await saveCache(cacheKey, list);
 }
 
+// redraw without wiping what the user has started typing
+function showSale(sale) {
+  const note = $("newNote")?.value || "";
+  const typed = [...paymentRows.querySelectorAll(".new-payment input")].map((input) => input.value);
+
+  renderSale(sale);
+  editButton.hidden = !isAdmin;
+
+  if (note) $("newNote").value = note;
+  paymentRows.querySelectorAll(".new-payment input").forEach((input, i) => {
+    input.value = typed[i] || "";
+  });
+}
+
+async function refreshSale() {
+  let before, fresh;
+
+  // if the user saved something while we were fetching, fetch again
+  do {
+    before = JSON.stringify(currentSale);
+    fresh = (await get(ref(db, salePath))).val();
+  } while (JSON.stringify(currentSale) !== before);
+
+  if ($("editForm")) return; // don't overwrite an open editor
+
+  if (!fresh) { // deleted since it was cached
+    currentSale = null;
+    editButton.hidden = true;
+    fail("Sales record not found.");
+    const list = await readCache(cacheKey);
+    if (list) await saveCache(cacheKey, list.filter((r) => !isThisRecord(r)));
+    return;
+  }
+
+  if (JSON.stringify(fresh) === before) return; // nothing changed
+
+  currentSale = fresh;
+  showSale(fresh);
+  await refreshCache(fresh);
+}
+
 async function loadSale(user) {
   if (!recordId) return fail("No sales record was selected.");
   ownerUid = ownerParam || user.uid;
   salePath = `${node}/${ownerUid}/${recordId}`;
   cacheKey = `${node}:${user.uid}`;
 
+  // 1. show the saved copy right away
   try {
     const saved = (await readCache(cacheKey))?.find(isThisRecord);
-    console.log(saved ? "DETAILS: from cache" : "DETAILS: from Firebase");
-
-    currentSale = saved ? saved.sale : (await get(ref(db, salePath))).val();
-    if (!currentSale) return fail("Sales record not found.");
-    renderSale(currentSale);
-    editButton.hidden = !isAdmin;
-      if (usesColors() && saved) { // get the newest colors, not the cached ones
-    const products = (await get(ref(db, `${salePath}/products`))).val();
-    if (products) { currentSale.products = products; paintColors(); }
+    if (saved) {
+      currentSale = saved.sale;
+      showSale(currentSale);
+    }
+  } catch (error) {
+    console.warn("Cache read failed:", error);
   }
+
+  // 2. then get the latest from Firebase
+  try {
+    await refreshSale();
   } catch (error) {
     console.error("Loading details error:", error);
-    fail("Unable to load this sales record: " + error.message);
+    if (currentSale) showMessage("Showing saved copy. Unable to get the latest data.");
+    else fail("Unable to load this sales record: " + error.message);
   }
 }
 
