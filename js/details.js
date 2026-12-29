@@ -23,7 +23,7 @@ let salePath = "";
 let cacheKey = "";
 let ownerUid = "";
 let isAdmin = false;
-const ADMIN_EMAILS = ["arafatmohdevvv@gmail.com"]; // same as dashboard.js
+const ADMIN_EMAILS = ["arafatmohdev@gmail.com"]; // same as dashboard.js
 
 /* ===== HELPERS ===== */
 function money(value) {

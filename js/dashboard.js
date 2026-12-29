@@ -4,7 +4,7 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // Admin email(s), lowercase
-const ADMIN_EMAILS = ["arafatmohdevvv@gmail.com"];
+const ADMIN_EMAILS = ["arafatmohdev@gmail.com"];
 const isAdminUser = (user) => ADMIN_EMAILS.includes((user.email || "").toLowerCase());
 
 const $ = (id) => document.getElementById(id);

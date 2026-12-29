@@ -130,17 +130,21 @@ async function dataUrlToFile(dataUrl, fileName) {
 async function buildShareFiles(sale) {
   const files = [];
 
-  for (const [index, product] of sale.products.entries()) {
-    if (product.image) {
-      const label = (product.name || `product-${index + 1}`)
-        .replace(/[^\w\- ]+/g, "")
-        .trim() || `product-${index + 1}`;
-      files.push(await dataUrlToFile(product.image, `${label}.jpg`));
-    }
+  // all payment screenshots first
+  const screenshots = Object.keys(sale)
+    .filter((key) => /^paymentScreenshot\d*$/.test(key))
+    .map((key) => sale[key]);
+
+  for (const [index, image] of screenshots.entries()) {
+    files.push(await dataUrlToFile(image, `payment-screenshot-${index + 1}.jpg`));
   }
 
-  if (sale.paymentScreenshot) {
-    files.push(await dataUrlToFile(sale.paymentScreenshot, "payment-screenshot.jpg"));
+
+  for (const [index, product] of sale.products.entries()) {
+    if (product.image) {
+      const label = (product.name || "").replace(/[^\w\- ]+/g, "").trim() || "product";
+      files.push(await dataUrlToFile(product.image, `${label}-${index + 1}.jpg`));
+    }
   }
 
   return files;
@@ -319,8 +323,12 @@ form.addEventListener("submit", async (event) => {
       (product) => product.name || product.code || product.image
     );
 
-    const screenshotFile = document.getElementById("paymentScreenshot").files[0];
-    const paymentScreenshot = await fileToBase64(screenshotFile, 1400, 0.75);
+    const images = await Promise.all(
+      (window.paymentScreenshots || []).map((file) => fileToBase64(file, 1400, 0.75))
+    );
+    const screenshots = Object.fromEntries(
+      images.map((image, i) => [`paymentScreenshot${i ? i + 1 : ""}`, image])
+    );
 
     const addedPrice = Number(document.getElementById("addedPrice").value) || 0;
 
@@ -360,8 +368,7 @@ form.addEventListener("submit", async (event) => {
         remainingPaid: Number(document.getElementById("remainingPaid").value) || 0
       },
 
-      paymentScreenshot,
-
+      ...screenshots,
       note: document.getElementById("salesNote").value.trim()
     };
 

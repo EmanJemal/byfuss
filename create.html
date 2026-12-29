@@ -226,7 +226,7 @@
             <label class="not-taken">
             <input type="checkbox" id="notTaken">
             እቃ አልተወሰደም
-          </label>
+            </label>
 
           </section>
 
@@ -299,33 +299,16 @@
             </div>
 
             <!-- PAYMENT SCREENSHOT -->
-            <div class="payment-screenshot-section">
 
-              <label
-                class="payment-photo-label"
-                for="paymentScreenshot"
-              >
-                <span>📷 Payment Screenshot</span>
-                <small>
-                  Upload the customer's payment receipt or screenshot.
-                </small>
-
-                <input
-                  type="file"
-                  id="paymentScreenshot"
-                  accept="image/*"
-                >
-              </label>
-
-              <img
-                id="paymentScreenshotPreview"
-                class="payment-screenshot-preview"
-                alt="Payment screenshot preview"
-                hidden
-              >
-
-            </div>
-
+          <div class="payment-screenshot-section">
+            <label class="payment-photo-label">
+              <span>📷 Add Payment Screenshot</span>
+              <small>Tap again to add another one.</small>
+              <input type="file" id="screenshotPicker" accept="image/*" multiple>
+            </label>
+            <div id="screenshotPreviews"></div>
+          </div>
+            
             <!-- TOTAL -->
             <div class="total-box">
               <span>Grand Total</span>
@@ -389,9 +372,41 @@
     </div>
   </main>
 
+  <script>
+  window.paymentScreenshots = [];
+  const picker = document.getElementById('screenshotPicker');
+  const previews = document.getElementById('screenshotPreviews');
+
+  function drawScreenshots() {
+    previews.replaceChildren(...window.paymentScreenshots.map((file, i) => {
+      const box = document.createElement('div');
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.alt = 'Payment screenshot ' + (i + 1);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '✕ Remove';
+      remove.onclick = () => { window.paymentScreenshots.splice(i, 1); drawScreenshots(); };
+      box.append(img, remove);
+      return box;
+    }));
+  }
+
+  picker.addEventListener('change', () => {
+    window.paymentScreenshots.push(...picker.files); // add, don't replace
+    picker.value = '';
+    drawScreenshots();
+  });
+
+  document.getElementById('salesForm').addEventListener('reset', () => {
+    window.paymentScreenshots = [];
+    drawScreenshots();
+  });
+</script>
 <script type="module" src="js/photo-ui.js"></script>
 <script type="module" src="js/create.js"></script>
 <script type="importmap">
+  
 {
   "imports": {
     "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
