@@ -38,3 +38,17 @@
 
 @media (max-width: 480px) { .approval-box { padding: 24px 18px; } }
 #approvalOverlay[hidden], .approval-box [hidden], .notify-floating[hidden] { display: none; }
+
+/* Pickup screen */
+.pickup-view { max-width: 620px; margin: auto; padding: 25px 17px 50px; }
+.pickup-view h1 { margin-bottom: 16px; }
+.pickup-card { background: #fff; border: 1px solid #e8eaf0; border-radius: 14px;
+  padding: 20px; margin-top: 14px; }
+.pickup-item { display: flex; gap: 14px; margin-top: 16px; }
+.pickup-photo { width: 110px; height: 110px; flex-shrink: 0; object-fit: cover; border-radius: 10px;
+  border: 1px solid #e1e5ee; display: flex; align-items: center; justify-content: center;
+  color: #aaa; font-size: 11px; }
+.pickup-info { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
+.pickup-place { padding: 8px 12px; border-radius: 30px; background: #edf1ff; color: #4263eb;
+  font-size: 13px; font-weight: 700; text-transform: capitalize; }
+.pickup-card .search-button { width: 100%; margin-top: 18px; }

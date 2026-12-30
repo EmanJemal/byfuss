@@ -209,6 +209,7 @@ function getItems(sale) {
     ? { name: item, quantity: 1 }
     : {
         code: item.code || item.productCode || "",
+        image: item.image || item.imageUrl || item.imageURL || item.photo || item.photoUrl || "",
         name: item.name || item.productName || item.product || item.type || "Unnamed product",
         quantity: Number(item.quantity || item.qty) || 1
       });
