@@ -1,0 +1,40 @@
+/* Matches style.css: white cards, #4263eb, Inter, pill badges */
+#approvalOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; overflow: auto;
+  padding: 20px; background: #f4f6fa; }
+.approval-box { margin: auto; width: 100%; max-width: 520px; padding: 36px; background: #fff;
+  border: 1px solid #e9ebf0; border-radius: 20px; box-shadow: 0 15px 50px rgba(20,30,50,.07); }
+.approval-box h2 { font-size: 25px; letter-spacing: -.7px; margin-bottom: 8px; }
+.approval-box .subtitle { margin-bottom: 20px; }
+.approval-box fieldset { border: 0; min-width: 0; }
+.approval-box legend { font-size: 13px; font-weight: 600; color: #30394b; margin-bottom: 10px; }
+
+.approval-item { padding: 16px; margin-bottom: 12px; border: 1px solid #e8eaf0;
+  border-radius: 14px; transition: .2s; }
+.approval-item:has(input:checked) { border-color: #4263eb; background: #f8f9ff; }
+.approval-item .product-name { display: flex; align-items: center; gap: 12px; margin: 0;
+  font-size: 15px; font-weight: 700; cursor: pointer; }
+.approval-item input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; margin: 0;
+  padding: 0; accent-color: #4263eb; }
+.approval-item select { width: 100%; margin: 12px 0 10px; padding: 11px 13px; border: 1px solid #e0e3e9;
+  border-radius: 9px; background: #fff; font: inherit; font-size: 13px; color: #151923; }
+.stock { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #777f8e; }
+.stock p { width: 100%; font-weight: 600; color: #30394b; }
+.stock label { position: relative; margin: 0; cursor: pointer; }
+.stock input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer; }
+.stock span { display: block; padding: 10px 14px; border: 1px solid #e0e3e9; border-radius: 30px;
+  background: #fff; color: #30394b; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.stock input:checked + span { background: #4263eb; border-color: #4263eb; color: #fff; }
+.stock input:focus-visible + span { box-shadow: 0 0 0 3px rgba(66,99,235,.35); }
+
+#stockLogin { margin-top: 16px; }
+#stockLogin input { margin: 0 0 10px; }
+#stockLogin .subtitle { margin-bottom: 10px; }
+#approvalError { margin-top: 10px; font-size: 12px; color: #dc3545; }
+.approval-box .search-button { width: 100%; margin-top: 10px; }
+.approval-box #approvalNotify { background: #f1f4ff; color: #4263eb; border: 1px solid #e1e7ff; }
+.notify-floating { position: fixed; right: 16px; bottom: 16px; z-index: 50;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+
+@media (max-width: 480px) { .approval-box { padding: 24px 18px; } }
+#approvalOverlay[hidden], .approval-box [hidden], .notify-floating[hidden] { display: none; }
