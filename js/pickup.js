@@ -3,7 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/f
 import { ref, onValue, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // Put the pickup person's login email here, in lowercase
-const SHIPPER_EMAILS = ["shipper@example.com"];
+const SHIPPER_EMAILS = ["abdela@gmail.com"];
 
 let stop = null;
 const view = document.createElement("section");
