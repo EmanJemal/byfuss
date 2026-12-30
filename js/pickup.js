@@ -1,9 +1,27 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import { ref, onValue, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // Put the pickup person's login email here, in lowercase
 const SHIPPER_EMAILS = ["abdela@gmail.com"];
+
+// Sales project: Project settings > Cloud Messaging > Web Push certificates
+const VAPID_KEY = "PASTE_VAPID_KEY";
+
+// saves this phone's address so the server can reach it
+async function registerPush(user) {
+  if (!user || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    const serviceWorkerRegistration = await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(auth.app), { vapidKey: VAPID_KEY, serviceWorkerRegistration });
+    await set(ref(db, `pushTokens/${user.uid}`), token);
+  } catch (error) {
+    console.error("Push setup error:", error);
+    note.textContent = "Notifications are not set up: " + error.message;
+  }
+}
 
 let stop = null;
 const view = document.createElement("section");
@@ -15,7 +33,7 @@ view.innerHTML = `
     <button type="button" class="header-logout">Sign out</button>
   </header>
   <p class="eyebrow">PICKUP LIST</p>
-  <h1>Products to pick up</h1>
+  <h1>Products to receive</h1>
   <button type="button" id="pickupNotify" class="search-button" hidden>Turn on notifications</button>
   <p class="search-note" role="status"></p>
   <div class="pickup-list"></div>`;
@@ -29,6 +47,7 @@ view.querySelector(".header-logout").onclick = () => document.getElementById("lo
 notifyButton.onclick = async () => {
   await Notification.requestPermission();
   notifyButton.hidden = Notification.permission !== "default";
+  await registerPush(auth.currentUser);
 };
 
 // remembered so a reload doesn't notify twice
@@ -62,6 +81,8 @@ function element(tag, className, text) {
 
 function createCard({ key, record }) {
   const card = element("article", "pickup-card");
+  card.appendChild(element("p", "pickup-date",
+    record.date || new Date(record.approvedAt).toLocaleDateString("en-GB")));
   card.appendChild(element("h2", "result-customer", record.customer || "Unnamed customer"));
   for (const item of Object.values(record.items || {})) {
     const row = element("div", "pickup-item");
@@ -122,6 +143,7 @@ onAuthStateChanged(auth, (user) => {
 
   notifyButton.hidden = !("Notification" in window) || Notification.permission !== "default";
   note.textContent = "Loading…";
+  registerPush(user);
   stop = onValue(ref(db, "shipApprovals"), (snapshot) => render(snapshot.val()),
     (error) => { note.textContent = "Unable to load pickups: " + error.message; });
 });

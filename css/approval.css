@@ -52,3 +52,10 @@
 .pickup-place { padding: 8px 12px; border-radius: 30px; background: #edf1ff; color: #4263eb;
   font-size: 13px; font-weight: 700; text-transform: capitalize; }
 .pickup-card .search-button { width: 100%; margin-top: 18px; }
+
+/* pickup cards match the approval pop-up */
+.pickup-card { padding: 28px 22px; border-color: #e9ebf0; border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(20,30,50,.07); }
+.pickup-date { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #edf0f4;
+  color: #4263eb; font-size: 13px; font-weight: 700; }
+.pickup-item { padding: 16px; border: 1px solid #e8eaf0; border-radius: 14px; }

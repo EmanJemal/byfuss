@@ -298,6 +298,7 @@ async function send(entry, items) {
     await set(ref(db, `shipApprovals/${entry.key}`), {
       items: chosen,
       customer: entry.sale.customer?.name || "",
+      date: entry.sale.date || "",
       approvedBy: auth.currentUser.email,
       approvedAt: serverTimestamp()
     });
