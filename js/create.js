@@ -323,8 +323,14 @@ form.addEventListener("submit", async (event) => {
       (product) => product.name || product.code || product.image
     );
 
+    const shotInput = form.querySelector('input[type="file"]:not([name="productImage"])');
+
+    const shotFiles = window.paymentScreenshots?.length
+      ? window.paymentScreenshots
+      : [...(shotInput?.files || [])];
+
     const images = await Promise.all(
-      (window.paymentScreenshots || []).map((file) => fileToBase64(file, 1400, 0.75))
+      shotFiles.map((file) => fileToBase64(file, 1400, 0.75))
     );
     const screenshots = Object.fromEntries(
       images.map((image, i) => [`paymentScreenshot${i ? i + 1 : ""}`, image])
@@ -380,7 +386,7 @@ form.addEventListener("submit", async (event) => {
 
     // Clear the form and the photo previews for the next record
     form.reset();
-
+    window.paymentScreenshots?.splice(0);
     document.querySelectorAll(".product-image-preview, .payment-screenshot-preview")
       .forEach((img) => {
         img.hidden = true;
