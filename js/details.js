@@ -129,6 +129,8 @@ function section(number, title, body) {
 }
 
 /* ===== PAYMENT SCREENSHOTS (up to 4) ===== */
+const MAX_SHOTS = 10;
+
 function screenshotSlots(sale) {
   const pay = sale.payment || {};
   // older records may keep the first screenshot inside payment
@@ -139,14 +141,17 @@ function screenshotSlots(sale) {
 
   return [
     { path: firstPath, src: safeImage(sale.paymentScreenshot || pay.screenshot || pay.paymentScreenshot) },
-    ...[2, 3, 4].map((n) => ({ path: `paymentScreenshot${n}`, src: safeImage(sale[`paymentScreenshot${n}`]) }))
+    ...Array.from({ length: MAX_SHOTS - 1 }, (_, i) => {
+      const path = `paymentScreenshot${i + 2}`;
+      return { path, src: safeImage(sale[path]) };
+    })
   ];
 }
+
 function screenshotUpload(sale) {
   const free = screenshotSlots(sale).filter((slot) => !slot.src).length;
-  if (!free) return `<p class="details-note">All 4 screenshots have been added.</p>`;
+  if (!free) return `<p class="details-note">All ${MAX_SHOTS} screenshots have been added.</p>`;
   return `
-    <div class="field">
     <div class="field shot-upload">
       <label>Add screenshot (${free} left)</label>
       <input type="file" id="addScreenshot" accept="image/*" multiple>
